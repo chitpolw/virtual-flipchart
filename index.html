@@ -25,9 +25,7 @@
       --card-bg: #fffdf9;
     }
 
-    * {
-      box-sizing: border-box;
-    }
+    * { box-sizing: border-box; }
 
     body {
       margin: 0;
@@ -40,7 +38,6 @@
       padding: 28px 16px 64px;
     }
 
-    /* ก้อนเมฆพาสเทลด้านหลัง */
     .sky-clouds {
       position: fixed;
       inset: 0;
@@ -67,70 +64,17 @@
       border-radius: 50%;
     }
 
-    .cloud.c1 {
-      width: 170px;
-      height: 54px;
-      top: 7%;
-      left: 5%;
-    }
-    .cloud.c1::before {
-      width: 72px;
-      height: 72px;
-      top: -34px;
-      left: 20px;
-      border-bottom-color: transparent;
-    }
-    .cloud.c1::after {
-      width: 56px;
-      height: 56px;
-      top: -24px;
-      right: 22px;
-      border-bottom-color: transparent;
-    }
+    .cloud.c1 { width: 170px; height: 54px; top: 7%; left: 5%; }
+    .cloud.c1::before { width: 72px; height: 72px; top: -34px; left: 20px; border-bottom-color: transparent; }
+    .cloud.c1::after { width: 56px; height: 56px; top: -24px; right: 22px; border-bottom-color: transparent; }
 
-    .cloud.c2 {
-      width: 210px;
-      height: 62px;
-      top: 18%;
-      right: 6%;
-      animation-delay: -7s;
-    }
-    .cloud.c2::before {
-      width: 86px;
-      height: 86px;
-      top: -42px;
-      left: 28px;
-      border-bottom-color: transparent;
-    }
-    .cloud.c2::after {
-      width: 64px;
-      height: 64px;
-      top: -28px;
-      right: 28px;
-      border-bottom-color: transparent;
-    }
+    .cloud.c2 { width: 210px; height: 62px; top: 18%; right: 6%; animation-delay: -7s; }
+    .cloud.c2::before { width: 86px; height: 86px; top: -42px; left: 28px; border-bottom-color: transparent; }
+    .cloud.c2::after { width: 64px; height: 64px; top: -28px; right: 28px; border-bottom-color: transparent; }
 
-    .cloud.c3 {
-      width: 150px;
-      height: 48px;
-      bottom: 10%;
-      left: 12%;
-      animation-delay: -13s;
-    }
-    .cloud.c3::before {
-      width: 62px;
-      height: 62px;
-      top: -30px;
-      left: 24px;
-      border-bottom-color: transparent;
-    }
-    .cloud.c3::after {
-      width: 46px;
-      height: 46px;
-      top: -20px;
-      right: 18px;
-      border-bottom-color: transparent;
-    }
+    .cloud.c3 { width: 150px; height: 48px; bottom: 10%; left: 12%; animation-delay: -13s; }
+    .cloud.c3::before { width: 62px; height: 62px; top: -30px; left: 24px; border-bottom-color: transparent; }
+    .cloud.c3::after { width: 46px; height: 46px; top: -20px; right: 18px; border-bottom-color: transparent; }
 
     @keyframes floatCloud {
       0%, 100% { transform: translateX(0px); }
@@ -151,11 +95,6 @@
       box-shadow: var(--shadow);
       padding: 24px 28px;
       margin-bottom: 24px;
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 16px;
     }
 
     .hero-badge {
@@ -169,17 +108,8 @@
       margin-bottom: 8px;
     }
 
-    .hero h1 {
-      margin: 0 0 6px;
-      font-size: clamp(1.6rem, 3.2vw, 2.2rem);
-      line-height: 1.2;
-    }
-
-    .hero p {
-      margin: 0;
-      font-size: 1rem;
-      opacity: 0.9;
-    }
+    .hero h1 { margin: 0 0 6px; font-size: clamp(1.6rem, 3.2vw, 2.2rem); line-height: 1.2; }
+    .hero p { margin: 0; font-size: 1rem; opacity: 0.9; }
 
     .rainbow-strip {
       display: grid;
@@ -189,6 +119,7 @@
       border-radius: 999px;
       overflow: hidden;
       min-width: 180px;
+      max-width: 240px;
     }
     .rainbow-strip span:nth-child(1) { background: var(--pastel-pink); }
     .rainbow-strip span:nth-child(2) { background: var(--pastel-peach); }
@@ -217,14 +148,7 @@
       border-bottom: 2px dashed var(--ink);
     }
 
-    .card-title {
-      margin: 0;
-      font-size: 1.25rem;
-      font-weight: 700;
-      display: flex;
-      align-items: center;
-      gap: 10px;
-    }
+    .card-title { margin: 0; font-size: 1.25rem; font-weight: 700; display: flex; align-items: center; gap: 10px; }
 
     .pill {
       background: var(--pastel-sky);
@@ -235,31 +159,13 @@
       font-weight: 700;
     }
 
-    .grid-2 {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
-      gap: 16px;
-    }
-
-    .field {
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-    }
-
-    label {
-      font-weight: 700;
-      font-size: 0.98rem;
-    }
-
-    .hint {
-      font-size: 0.85rem;
-      opacity: 0.78;
-    }
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 16px; }
+    .field { display: flex; flex-direction: column; gap: 6px; }
+    label { font-weight: 700; font-size: 0.98rem; }
+    .hint { font-size: 0.85rem; opacity: 0.78; }
 
     input[type="text"],
-    input[type="number"],
-    textarea {
+    input[type="number"] {
       width: 100%;
       font-family: "Noto Sans Thai Looped", sans-serif;
       font-size: 1rem;
@@ -269,15 +175,6 @@
       border-radius: 12px;
       padding: 11px 14px;
       box-shadow: var(--shadow-sm);
-      transition: transform 0.12s ease, box-shadow 0.12s ease;
-    }
-
-    input:focus,
-    textarea:focus {
-      outline: none;
-      background: #fffef5;
-      transform: translate(-1px, -1px);
-      box-shadow: 5px 5px 0px var(--ink);
     }
 
     .toggle-row {
@@ -287,45 +184,20 @@
       background: var(--pastel-mint);
       border: 2.5px solid var(--ink);
       border-radius: 14px;
-      padding: 12px 16px;
+      padding: 14px 16px;
       box-shadow: var(--shadow-sm);
-      margin-bottom: 16px;
       cursor: pointer;
     }
 
     .toggle-row input[type="checkbox"] {
-      width: 22px;
-      height: 22px;
+      width: 24px;
+      height: 24px;
       accent-color: var(--ink);
       cursor: pointer;
+      flex-shrink: 0;
     }
 
-    .groups-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
-      gap: 12px;
-    }
-
-    .group-box {
-      border: 2.5px solid var(--ink);
-      border-radius: 14px;
-      padding: 12px;
-      box-shadow: var(--shadow-sm);
-    }
-
-    .group-box .g-label {
-      font-size: 0.85rem;
-      font-weight: 700;
-      margin-bottom: 6px;
-      display: block;
-    }
-
-    .prompts-list {
-      display: flex;
-      flex-direction: column;
-      gap: 12px;
-    }
-
+    .prompts-list { display: flex; flex-direction: column; gap: 12px; }
     .prompt-item {
       display: grid;
       grid-template-columns: 110px 1fr;
@@ -339,19 +211,10 @@
     }
 
     @media (max-width: 600px) {
-      .prompt-item {
-        grid-template-columns: 1fr;
-      }
+      .prompt-item { grid-template-columns: 1fr; }
     }
 
-    .actions {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 14px;
-      justify-content: flex-end;
-      margin-top: 24px;
-    }
-
+    .actions { display: flex; flex-wrap: wrap; gap: 14px; justify-content: flex-end; margin-top: 24px; }
     .btn {
       font-family: "Noto Sans Thai Looped", sans-serif;
       font-size: 1.08rem;
@@ -362,26 +225,9 @@
       padding: 14px 24px;
       cursor: pointer;
       box-shadow: var(--shadow);
-      transition: transform 0.1s ease, box-shadow 0.1s ease;
     }
-
-    .btn:hover {
-      transform: translate(-2px, -2px);
-      box-shadow: 8px 8px 0px var(--ink);
-    }
-
-    .btn:active {
-      transform: translate(3px, 3px);
-      box-shadow: 2px 2px 0px var(--ink);
-    }
-
-    .btn-secondary {
-      background: #ffffff;
-    }
-
-    .btn-primary {
-      background: var(--pastel-mint);
-    }
+    .btn-secondary { background: #ffffff; }
+    .btn-primary { background: var(--pastel-mint); }
 
     .status-msg {
       margin-top: 14px;
@@ -406,18 +252,15 @@
 
   <main class="container">
     <section class="hero">
-      <div>
-        <span class="rainbow-strip" aria-hidden="true">
-          <span></span><span></span><span></span><span></span><span></span><span></span>
-        </span>
-        <div class="hero-badge" style="margin-top: 10px;">TEACHER SETTINGS</div>
-        <h1>Virtual Flip Chart</h1>
-        <p>ตั้งค่าห้องเรียน รอบกิจกรรม และคำถามก่อนเปิดหน้าจอหลัก (screen.html)</p>
-      </div>
+      <span class="rainbow-strip" aria-hidden="true">
+        <span></span><span></span><span></span><span></span><span></span><span></span>
+      </span>
+      <div class="hero-badge" style="margin-top: 10px;">TEACHER SETTINGS</div>
+      <h1>Virtual Flip Chart</h1>
+      <p>ตั้งค่าห้องเรียน รอบกิจกรรม และคำถามก่อนเปิดหน้าจอหลัก (screen.html)</p>
     </section>
 
     <form id="settingsForm">
-      <!-- 1. ข้อมูล Session & Round -->
       <section class="card">
         <div class="card-header">
           <h2 class="card-title"><span class="pill">1</span> ข้อมูล Session และรอบ</h2>
@@ -425,69 +268,46 @@
         <div class="grid-2">
           <div class="field">
             <label for="sessionName">ชื่อ Session (เช่น วันที่อบรมหรือชื่อคลาส)</label>
-            <input
-              id="sessionName"
-              type="text"
-              placeholder="เช่น 2026-12-21 อบรมผู้นำรุ่นใหม่"
-              required
-            />
+            <input id="sessionName" type="text" placeholder="เช่น 2026-12-21 อบรมผู้นำรุ่นใหม่" required />
             <span class="hint">ใช้สร้าง Session ID อัตโนมัติหากไม่กรอกรหัสเอง</span>
           </div>
 
           <div class="field">
             <label for="sessionId">รหัสห้อง / Session ID</label>
-            <input
-              id="sessionId"
-              type="text"
-              placeholder="เช่น session-2026-12-21-morning"
-            />
+            <input id="sessionId" type="text" placeholder="เช่น session-2026-12-21-morning" />
             <span class="hint">เว้นว่างได้ ระบบจะสร้างรหัสให้พร้อมแชร์</span>
           </div>
 
           <div class="field">
             <label for="roundId">Round ID (รอบที่ใช้งาน)</label>
-            <input
-              id="roundId"
-              type="text"
-              value="Round 1"
-              required
-            />
+            <input id="roundId" type="text" value="Round 1" required />
             <span class="hint">ใช้ recall คำตอบย้อนหลังในแต่ละรอบ</span>
           </div>
 
           <div class="field">
             <label for="groupCount">จำนวน Flip Chart ทั้งหมด (แผ่น/กลุ่ม)</label>
-            <input
-              id="groupCount"
-              type="number"
-              min="1"
-              max="24"
-              value="6"
-              required
-            />
+            <input id="groupCount" type="number" min="1" max="24" value="6" required />
             <span class="hint">แนะนำ 1–24 กลุ่ม (ไล่เฉดสีพาสเทลอัตโนมัติ)</span>
           </div>
         </div>
       </section>
 
-      <!-- 2. ชื่อ Flip Chart -->
       <section class="card">
         <div class="card-header">
-          <h2 class="card-title"><span class="pill">2</span> ชื่อ Flip Chart แต่ละกลุ่ม</h2>
+          <h2 class="card-title"><span class="pill">2</span> การตั้งชื่อ Flip Chart</h2>
         </div>
 
-        <label class="toggle-row" for="customNamesToggle">
-          <input id="customNamesToggle" type="checkbox" />
+        <label class="toggle-row" for="allowCustomGroupNameToggle">
+          <input id="allowCustomGroupNameToggle" type="checkbox" />
           <span>
-            <strong>ตั้งชื่อ Flip Chart เอง</strong>
-            <span class="hint" style="display:block;">หากไม่ติ๊ก ระบบจะแสดงผลอัตโนมัติเป็น Group 1, Group 2, ...</span>
+            <strong>อนุญาตให้ผู้เรียนตั้งชื่อกลุ่มเองในหน้า flipchart.html</strong>
+            <span class="hint" style="display:block;">
+              หากไม่ติ๊ก ระบบจะแสดงผลอัตโนมัติเป็น Group 1, Group 2, ... และผู้เรียนเลือกกลุ่มได้อย่างเดียว
+            </span>
           </span>
         </label>
-
-        <div id="groupsGrid" class="groups-grid"></div>
       </section>
 
-      <!-- 3. จำนวน Field คำตอบ & Prompt -->
       <section class="card">
         <div class="card-header">
           <h2 class="card-title"><span class="pill">3</span> ช่องคำตอบ (Fields) และ Prompt</h2>
@@ -496,14 +316,7 @@
         <div class="grid-2" style="margin-bottom: 16px;">
           <div class="field">
             <label for="fieldCount">จำนวน Field คำตอบต่อ 1 ใบ</label>
-            <input
-              id="fieldCount"
-              type="number"
-              min="1"
-              max="6"
-              value="2"
-              required
-            />
+            <input id="fieldCount" type="number" min="1" max="6" value="2" required />
             <span class="hint">ผู้เรียนจะเห็นช่องคำตอบตามจำนวนนี้ (จำกัดช่องละ 400 ตัวอักษร)</span>
           </div>
         </div>
@@ -525,24 +338,17 @@
   <script type="module">
     import { db, ref, set } from "./js/firebase-config.js";
 
-    const PASTEL_PALETTE = [
-      "#ffd6e7", "#ffe3c8", "#fff3bf", "#d3f9d8", "#d0ebff", "#e5dbff",
-      "#ffc9de", "#ffd8a8", "#ffec99", "#b2f2bb", "#a5d8ff", "#d0bfff"
-    ];
-
     const sessionNameEl = document.getElementById("sessionName");
     const sessionIdEl = document.getElementById("sessionId");
     const roundIdEl = document.getElementById("roundId");
     const groupCountEl = document.getElementById("groupCount");
-    const customNamesToggleEl = document.getElementById("customNamesToggle");
-    const groupsGridEl = document.getElementById("groupsGrid");
+    const allowCustomGroupNameEl = document.getElementById("allowCustomGroupNameToggle");
     const fieldCountEl = document.getElementById("fieldCount");
     const promptsListEl = document.getElementById("promptsList");
     const formEl = document.getElementById("settingsForm");
     const statusMsgEl = document.getElementById("statusMsg");
     const resetBtnEl = document.getElementById("resetBtn");
 
-    let customNamesCache = [];
     let promptsCache = ["คำตอบที่ 1", "คำตอบที่ 2"];
 
     function showStatus(text, type = "ok") {
@@ -564,43 +370,6 @@
       const n = parseInt(val, 10);
       if (Number.isNaN(n)) return fallback;
       return Math.min(max, Math.max(min, n));
-    }
-
-    function renderGroups() {
-      const count = clampInt(groupCountEl.value, 1, 24, 6);
-      groupCountEl.value = count;
-      const useCustom = customNamesToggleEl.checked;
-
-      groupsGridEl.innerHTML = "";
-      for (let i = 0; i < count; i++) {
-        const defaultName = `Group ${i + 1}`;
-        const savedName = customNamesCache[i] ?? "";
-        const color = PASTEL_PALETTE[i % PASTEL_PALETTE.length];
-
-        const box = document.createElement("div");
-        box.className = "group-box";
-        box.style.background = color;
-
-        const label = document.createElement("label");
-        label.className = "g-label";
-        label.textContent = useCustom ? `ชื่อ ${defaultName}` : defaultName;
-
-        const input = document.createElement("input");
-        input.type = "text";
-        input.dataset.index = String(i);
-        input.placeholder = defaultName;
-        input.value = useCustom ? savedName : defaultName;
-        input.disabled = !useCustom;
-
-        input.addEventListener("input", (e) => {
-          const idx = Number(e.target.dataset.index);
-          customNamesCache[idx] = e.target.value;
-        });
-
-        box.appendChild(label);
-        box.appendChild(input);
-        groupsGridEl.appendChild(box);
-      }
     }
 
     function renderPrompts() {
@@ -637,8 +406,6 @@
       }
     }
 
-    groupCountEl.addEventListener("change", renderGroups);
-    customNamesToggleEl.addEventListener("change", renderGroups);
     fieldCountEl.addEventListener("change", renderPrompts);
 
     resetBtnEl.addEventListener("click", () => {
@@ -646,11 +413,9 @@
       sessionIdEl.value = "";
       roundIdEl.value = "Round 1";
       groupCountEl.value = 6;
-      customNamesToggleEl.checked = false;
+      allowCustomGroupNameEl.checked = false;
       fieldCountEl.value = 2;
-      customNamesCache = [];
       promptsCache = ["คำตอบที่ 1", "คำตอบที่ 2"];
-      renderGroups();
       renderPrompts();
       showStatus("รีเซ็ตค่าเริ่มต้นเรียบร้อยแล้ว", "ok");
     });
@@ -662,14 +427,9 @@
       const roundId = roundIdEl.value.trim() || "Round 1";
       const groupCount = clampInt(groupCountEl.value, 1, 24, 6);
       const fieldCount = clampInt(fieldCountEl.value, 1, 6, 2);
-      const useCustomNames = customNamesToggleEl.checked;
+      const allowCustomGroupName = allowCustomGroupNameEl.checked;
 
-      const groupNames = Array.from({ length: groupCount }, (_, i) => {
-        if (!useCustomNames) return `Group ${i + 1}`;
-        const typed = (customNamesCache[i] || "").trim();
-        return typed || `Group ${i + 1}`;
-      });
-
+      const groupNames = Array.from({ length: groupCount }, (_, i) => `Group ${i + 1}`);
       const prompts = Array.from({ length: fieldCount }, (_, i) => {
         const typed = (promptsCache[i] || "").trim();
         return typed || `คำตอบที่ ${i + 1}`;
@@ -683,7 +443,8 @@
         sessionName,
         roundId,
         groupCount,
-        useCustomNames,
+        allowCustomGroupName,
+        useCustomNames: allowCustomGroupName,
         groupNames,
         fieldCount,
         prompts,
@@ -705,8 +466,6 @@
       }
     });
 
-    // เริ่มต้นหน้า
-    renderGroups();
     renderPrompts();
   </script>
 </body>
