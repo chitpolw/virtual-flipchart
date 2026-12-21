@@ -1,0 +1,490 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Virtual Flip Chart — ส่งคำตอบ</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai+Looped:wght@400;500;600;700&display=swap"
+    rel="stylesheet"
+  />
+  <style>
+    :root {
+      --ink: #1f2430;
+      --border: 3px solid var(--ink);
+      --shadow: 5px 5px 0px var(--ink);
+      --shadow-sm: 3px 3px 0px var(--ink);
+      --pastel-pink: #ffd6e7;
+      --pastel-peach: #ffe3c8;
+      --pastel-yellow: #fff3bf;
+      --pastel-mint: #d3f9d8;
+      --pastel-sky: #d0ebff;
+      --pastel-lavender: #e5dbff;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: "Noto Sans Thai Looped", sans-serif;
+      color: var(--ink);
+      background: linear-gradient(180deg, #dff2ff 0%, #fff6ea 60%, #ffe8f1 100%);
+      padding: 18px 14px 48px;
+    }
+
+    .app {
+      max-width: 540px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .header-card {
+      background: var(--pastel-yellow);
+      border: var(--border);
+      border-radius: 20px;
+      box-shadow: var(--shadow);
+      padding: 16px 18px;
+    }
+
+    .rainbow-bar {
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      height: 10px;
+      border: 2px solid var(--ink);
+      border-radius: 999px;
+      overflow: hidden;
+      margin-bottom: 10px;
+    }
+    .rainbow-bar span:nth-child(1) { background: var(--pastel-pink); }
+    .rainbow-bar span:nth-child(2) { background: var(--pastel-peach); }
+    .rainbow-bar span:nth-child(3) { background: var(--pastel-yellow); }
+    .rainbow-bar span:nth-child(4) { background: var(--pastel-mint); }
+    .rainbow-bar span:nth-child(5) { background: var(--pastel-sky); }
+    .rainbow-bar span:nth-child(6) { background: var(--pastel-lavender); }
+
+    .title-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: 1.35rem;
+      font-weight: 700;
+    }
+
+    .pill {
+      background: #ffffff;
+      border: 2px solid var(--ink);
+      border-radius: 999px;
+      padding: 3px 10px;
+      font-size: 0.85rem;
+      font-weight: 700;
+    }
+
+    .sub-info {
+      margin-top: 6px;
+      font-size: 0.9rem;
+      opacity: 0.88;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .group-select {
+      font-family: "Noto Sans Thai Looped", sans-serif;
+      font-weight: 700;
+      border: 2px solid var(--ink);
+      border-radius: 10px;
+      padding: 4px 8px;
+      background: #fff;
+      color: var(--ink);
+    }
+
+    .field-card {
+      background: #fffdf9;
+      border: var(--border);
+      border-radius: 18px;
+      box-shadow: var(--shadow);
+      padding: 14px 16px;
+    }
+
+    .field-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    .field-prompt {
+      font-weight: 700;
+      font-size: 1.02rem;
+    }
+
+    .char-count {
+      font-size: 0.82rem;
+      font-weight: 700;
+      opacity: 0.78;
+      white-space: nowrap;
+    }
+
+    textarea {
+      width: 100%;
+      min-height: 112px;
+      resize: vertical;
+      font-family: "Noto Sans Thai Looped", sans-serif;
+      font-size: 1rem;
+      line-height: 1.5;
+      color: var(--ink);
+      background: #ffffff;
+      border: 2.5px solid var(--ink);
+      border-radius: 14px;
+      padding: 11px 13px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    textarea:focus {
+      outline: none;
+      background: #fffef5;
+    }
+
+    /* Slide to Submit */
+    .slide-card {
+      background: var(--pastel-sky);
+      border: var(--border);
+      border-radius: 20px;
+      box-shadow: var(--shadow);
+      padding: 14px;
+    }
+
+    .slide-track {
+      position: relative;
+      height: 60px;
+      background: #ffffff;
+      border: 3px solid var(--ink);
+      border-radius: 999px;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      user-select: none;
+      touch-action: none;
+    }
+
+    .slide-fill {
+      position: absolute;
+      left: 0;
+      top: 0;
+      bottom: 0;
+      width: 0%;
+      background: var(--pastel-mint);
+      transition: width 0.05s linear;
+    }
+
+    .slide-label {
+      position: relative;
+      z-index: 1;
+      font-weight: 700;
+      font-size: 0.98rem;
+      pointer-events: none;
+      padding-left: 36px;
+    }
+
+    .slide-thumb {
+      position: absolute;
+      left: 4px;
+      top: 4px;
+      width: 46px;
+      height: 46px;
+      border-radius: 999px;
+      background: var(--pastel-pink);
+      border: 2.5px solid var(--ink);
+      box-shadow: 2px 2px 0 var(--ink);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      font-size: 1.2rem;
+      z-index: 2;
+      cursor: grab;
+      touch-action: none;
+    }
+
+    .slide-thumb:active { cursor: grabbing; }
+
+    .status-box {
+      border: 2.5px solid var(--ink);
+      border-radius: 16px;
+      padding: 12px 14px;
+      background: #ffffff;
+      font-weight: 700;
+      text-align: center;
+      display: none;
+    }
+    .status-box.show { display: block; }
+    .status-box.ok { background: var(--pastel-mint); }
+    .status-box.warn { background: #ffe3e3; }
+  </style>
+</head>
+<body>
+  <main class="app">
+    <section class="header-card">
+      <div class="rainbow-bar" aria-hidden="true">
+        <span></span><span></span><span></span><span></span><span></span><span></span>
+      </div>
+      <div class="title-row">
+        <h1 id="sessionNameEl">Virtual Flip Chart</h1>
+        <span class="pill" id="roundPill">Round -</span>
+      </div>
+      <div class="sub-info">
+        <span>กลุ่ม:</span>
+        <select id="groupSelect" class="group-select"></select>
+        <span id="sessionIdText" style="opacity:.7;"></span>
+      </div>
+    </section>
+
+    <form id="fieldsContainer" style="display:flex;flex-direction:column;gap:12px;"></form>
+
+    <section class="slide-card">
+      <div class="slide-track" id="slideTrack">
+        <div class="slide-fill" id="slideFill"></div>
+        <span class="slide-label" id="slideLabel">สไลด์ไปทางขวาเพื่อส่งคำตอบ →</span>
+        <div class="slide-thumb" id="slideThumb" aria-label="สไลด์เพื่อส่ง">→</div>
+      </div>
+    </section>
+
+    <div class="status-box" id="statusBox"></div>
+  </main>
+
+  <script type="module">
+    import { db, ref, set, onValue } from "./js/firebase-config.js";
+
+    const FIELD_COLORS = [
+      "#fffdf9", "#fff9db", "#ebfbee", "#e7f5ff", "#f3f0ff", "#fff0f6"
+    ];
+
+    const params = new URLSearchParams(window.location.search);
+    const sessionId = params.get("session") || sessionStorage.getItem("vfc_last_session") || "";
+    let groupIndex = Math.max(0, parseInt(params.get("group") || "0", 10) || 0);
+
+    const sessionNameEl = document.getElementById("sessionNameEl");
+    const roundPillEl = document.getElementById("roundPill");
+    const sessionIdTextEl = document.getElementById("sessionIdText");
+    const groupSelectEl = document.getElementById("groupSelect");
+    const fieldsContainerEl = document.getElementById("fieldsContainer");
+    const statusBoxEl = document.getElementById("statusBox");
+
+    let config = {
+      sessionName: "Virtual Flip Chart",
+      roundId: "Round 1",
+      groupCount: 6,
+      groupNames: [],
+      fieldCount: 2,
+      prompts: ["คำตอบที่ 1", "คำตอบที่ 2"]
+    };
+    let activeRoundId = null;
+    let isSubmitting = false;
+
+    function showStatus(msg, type = "ok") {
+      statusBoxEl.textContent = msg;
+      statusBoxEl.className = `status-box show ${type}`;
+    }
+
+    function renderGroupSelect() {
+      const count = Number(config.groupCount || 6);
+      if (groupIndex >= count) groupIndex = 0;
+
+      groupSelectEl.innerHTML = "";
+      for (let i = 0; i < count; i++) {
+        const opt = document.createElement("option");
+        opt.value = String(i);
+        opt.textContent = config.groupNames?.[i] || `Group ${i + 1}`;
+        if (i === groupIndex) opt.selected = true;
+        groupSelectEl.appendChild(opt);
+      }
+    }
+
+    function getCurrentAnswers() {
+      return Array.from(fieldsContainerEl.querySelectorAll("textarea")).map((ta) => ta.value);
+    }
+
+    function renderFields(preserveValues = true) {
+      const prevValues = preserveValues ? getCurrentAnswers() : [];
+      const prompts = Array.isArray(config.prompts) && config.prompts.length
+        ? config.prompts
+        : Array.from({ length: Number(config.fieldCount || 2) }, (_, i) => `คำตอบที่ ${i + 1}`);
+
+      fieldsContainerEl.innerHTML = "";
+      prompts.forEach((prompt, idx) => {
+        const card = document.createElement("div");
+        card.className = "field-card";
+        card.style.background = FIELD_COLORS[idx % FIELD_COLORS.length];
+
+        const head = document.createElement("div");
+        head.className = "field-head";
+
+        const label = document.createElement("label");
+        label.className = "field-prompt";
+        label.htmlFor = `field_${idx}`;
+        label.textContent = prompt || `คำตอบที่ ${idx + 1}`;
+
+        const counter = document.createElement("span");
+        counter.className = "char-count";
+        counter.textContent = "0 / 400";
+
+        const textarea = document.createElement("textarea");
+        textarea.id = `field_${idx}`;
+        textarea.maxLength = 400;
+        textarea.placeholder = "พิมพ์คำตอบ (กด Enter เพื่อขึ้นบรรทัดใหม่ได้, สูงสุด 400 ตัวอักษร)";
+        textarea.value = prevValues[idx] || "";
+
+        const updateCounter = () => {
+          counter.textContent = `${textarea.value.length} / 400`;
+        };
+        textarea.addEventListener("input", updateCounter);
+        updateCounter();
+
+        head.appendChild(label);
+        head.appendChild(counter);
+        card.appendChild(head);
+        card.appendChild(textarea);
+        fieldsContainerEl.appendChild(card);
+      });
+    }
+
+    groupSelectEl.addEventListener("change", () => {
+      groupIndex = Number(groupSelectEl.value || 0);
+    });
+
+    // Slide to Submit logic
+    const track = document.getElementById("slideTrack");
+    const thumb = document.getElementById("slideThumb");
+    const fill = document.getElementById("slideFill");
+    const slideLabel = document.getElementById("slideLabel");
+
+    let dragging = false;
+    let startX = 0;
+    let currentOffset = 0;
+
+    function resetSlider(labelText = "สไลด์ไปทางขวาเพื่อส่งคำตอบ →") {
+      currentOffset = 0;
+      thumb.style.left = "4px";
+      fill.style.width = "0%";
+      slideLabel.textContent = labelText;
+    }
+
+    async function submitAnswers() {
+      if (isSubmitting) return;
+      if (!sessionId) {
+        showStatus("ไม่พบ Session ID กรุณาเปิดผ่าน QR Code จากหน้า screen.html", "warn");
+        resetSlider();
+        return;
+      }
+
+      const answers = getCurrentAnswers().map((v) => v.slice(0, 400));
+      const hasAnyText = answers.some((v) => v.trim().length > 0);
+      if (!hasAnyText) {
+        showStatus("กรุณาพิมพ์คำตอบอย่างน้อย 1 ช่องก่อนสไลด์ส่ง", "warn");
+        resetSlider();
+        return;
+      }
+
+      isSubmitting = true;
+      resetSlider("กำลังส่งคำตอบ...");
+
+      try {
+        await set(ref(db, `sessions/${sessionId}/currentRound/submissions/${groupIndex}`), {
+          groupIndex,
+          groupName: config.groupNames?.[groupIndex] || `Group ${groupIndex + 1}`,
+          roundId: config.roundId || "Round 1",
+          answers,
+          updatedAt: Date.now()
+        });
+        showStatus("ส่งคำตอบเรียบร้อยแล้ว! หน้าจอครูจะสั่นแจ้งเตือนทันที", "ok");
+        resetSlider("ส่งแล้ว ✓ (สไลด์อีกครั้งหากต้องการอัปเดต)");
+      } catch (err) {
+        console.error(err);
+        showStatus(`ส่งไม่สำเร็จ: ${err.message || err}`, "warn");
+        resetSlider();
+      } finally {
+        isSubmitting = false;
+      }
+    }
+
+    thumb.addEventListener("pointerdown", (e) => {
+      if (isSubmitting) return;
+      dragging = true;
+      startX = e.clientX - currentOffset;
+      thumb.setPointerCapture(e.pointerId);
+    });
+
+    thumb.addEventListener("pointermove", (e) => {
+      if (!dragging) return;
+      const maxOffset = track.clientWidth - thumb.clientWidth - 8;
+      currentOffset = Math.max(0, Math.min(maxOffset, e.clientX - startX));
+      thumb.style.left = `${4 + currentOffset}px`;
+      const pct = maxOffset > 0 ? (currentOffset / maxOffset) * 100 : 0;
+      fill.style.width = `${pct}%`;
+    });
+
+    const onPointerEnd = () => {
+      if (!dragging) return;
+      dragging = false;
+      const maxOffset = track.clientWidth - thumb.clientWidth - 8;
+      if (maxOffset > 0 && currentOffset >= maxOffset * 0.8) {
+        submitAnswers();
+      } else {
+        resetSlider();
+      }
+    };
+
+    thumb.addEventListener("pointerup", onPointerEnd);
+    thumb.addEventListener("pointercancel", onPointerEnd);
+
+    // Firebase sync
+    renderFields(false);
+
+    if (!sessionId) {
+      sessionIdTextEl.textContent = "ไม่มี Session ID";
+      showStatus("กรุณาสแกน QR Code จากหน้า screen.html เพื่อเชื่อมต่อห้อง", "warn");
+    } else {
+      sessionIdTextEl.textContent = `ID: ${sessionId}`;
+
+      onValue(ref(db, `sessions/${sessionId}/config`), (snap) => {
+        if (!snap.exists()) return;
+        const incoming = snap.val();
+        const promptsChanged = JSON.stringify(incoming.prompts || []) !== JSON.stringify(config.prompts || []);
+        config = { ...config, ...incoming };
+        sessionNameEl.textContent = config.sessionName || "Virtual Flip Chart";
+        roundPillEl.textContent = config.roundId || "Round 1";
+        renderGroupSelect();
+        renderFields(!promptsChanged);
+      });
+
+      onValue(ref(db, `sessions/${sessionId}/currentRound/roundId`), (snap) => {
+        const nextRound = snap.exists() ? snap.val() : null;
+        if (nextRound && activeRoundId && nextRound !== activeRoundId) {
+          // ขึ้นรอบใหม่ -> ล้างข้อมูลใน flipchart.html
+          renderFields(false);
+          resetSlider();
+          showStatus(`เริ่มรอบใหม่ (${nextRound}) แล้ว ล้างคำตอบเก่าให้อัตโนมัติ`, "ok");
+        }
+        if (nextRound) {
+          activeRoundId = nextRound;
+          roundPillEl.textContent = nextRound;
+        }
+      });
+    }
+  </script>
+</body>
+</html>

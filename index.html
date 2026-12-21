@@ -1,0 +1,713 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Virtual Flip Chart — ตั้งค่าห้องเรียน</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai+Looped:wght@400;500;600;700&display=swap"
+    rel="stylesheet"
+  />
+  <style>
+    :root {
+      --ink: #1f2430;
+      --border: 3px solid var(--ink);
+      --shadow: 6px 6px 0px var(--ink);
+      --shadow-sm: 4px 4px 0px var(--ink);
+      --pastel-pink: #ffd6e7;
+      --pastel-peach: #ffe3c8;
+      --pastel-yellow: #fff3bf;
+      --pastel-mint: #d3f9d8;
+      --pastel-sky: #d0ebff;
+      --pastel-lavender: #e5dbff;
+      --card-bg: #fffdf9;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: "Noto Sans Thai Looped", sans-serif;
+      color: var(--ink);
+      background: linear-gradient(180deg, #bfe9ff 0%, #e7f5ff 48%, #fff4e6 100%);
+      position: relative;
+      overflow-x: hidden;
+      padding: 28px 16px 64px;
+    }
+
+    /* ก้อนเมฆพาสเทลด้านหลัง */
+    .sky-clouds {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      overflow: hidden;
+    }
+
+    .cloud {
+      position: absolute;
+      background: rgba(255, 255, 255, 0.88);
+      border: 3px solid var(--ink);
+      border-radius: 999px;
+      box-shadow: 4px 4px 0 rgba(31, 36, 48, 0.14);
+      animation: floatCloud 22s ease-in-out infinite;
+    }
+
+    .cloud::before,
+    .cloud::after {
+      content: "";
+      position: absolute;
+      background: rgba(255, 255, 255, 0.92);
+      border: 3px solid var(--ink);
+      border-radius: 50%;
+    }
+
+    .cloud.c1 {
+      width: 170px;
+      height: 54px;
+      top: 7%;
+      left: 5%;
+    }
+    .cloud.c1::before {
+      width: 72px;
+      height: 72px;
+      top: -34px;
+      left: 20px;
+      border-bottom-color: transparent;
+    }
+    .cloud.c1::after {
+      width: 56px;
+      height: 56px;
+      top: -24px;
+      right: 22px;
+      border-bottom-color: transparent;
+    }
+
+    .cloud.c2 {
+      width: 210px;
+      height: 62px;
+      top: 18%;
+      right: 6%;
+      animation-delay: -7s;
+    }
+    .cloud.c2::before {
+      width: 86px;
+      height: 86px;
+      top: -42px;
+      left: 28px;
+      border-bottom-color: transparent;
+    }
+    .cloud.c2::after {
+      width: 64px;
+      height: 64px;
+      top: -28px;
+      right: 28px;
+      border-bottom-color: transparent;
+    }
+
+    .cloud.c3 {
+      width: 150px;
+      height: 48px;
+      bottom: 10%;
+      left: 12%;
+      animation-delay: -13s;
+    }
+    .cloud.c3::before {
+      width: 62px;
+      height: 62px;
+      top: -30px;
+      left: 24px;
+      border-bottom-color: transparent;
+    }
+    .cloud.c3::after {
+      width: 46px;
+      height: 46px;
+      top: -20px;
+      right: 18px;
+      border-bottom-color: transparent;
+    }
+
+    @keyframes floatCloud {
+      0%, 100% { transform: translateX(0px); }
+      50% { transform: translateX(22px); }
+    }
+
+    .container {
+      position: relative;
+      z-index: 1;
+      max-width: 920px;
+      margin: 0 auto;
+    }
+
+    .hero {
+      background: var(--pastel-yellow);
+      border: var(--border);
+      border-radius: 22px;
+      box-shadow: var(--shadow);
+      padding: 24px 28px;
+      margin-bottom: 24px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .hero-badge {
+      display: inline-block;
+      background: var(--pastel-pink);
+      border: 2px solid var(--ink);
+      border-radius: 999px;
+      padding: 4px 12px;
+      font-size: 0.88rem;
+      font-weight: 700;
+      margin-bottom: 8px;
+    }
+
+    .hero h1 {
+      margin: 0 0 6px;
+      font-size: clamp(1.6rem, 3.2vw, 2.2rem);
+      line-height: 1.2;
+    }
+
+    .hero p {
+      margin: 0;
+      font-size: 1rem;
+      opacity: 0.9;
+    }
+
+    .rainbow-strip {
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      height: 14px;
+      border: 2px solid var(--ink);
+      border-radius: 999px;
+      overflow: hidden;
+      min-width: 180px;
+    }
+    .rainbow-strip span:nth-child(1) { background: var(--pastel-pink); }
+    .rainbow-strip span:nth-child(2) { background: var(--pastel-peach); }
+    .rainbow-strip span:nth-child(3) { background: var(--pastel-yellow); }
+    .rainbow-strip span:nth-child(4) { background: var(--pastel-mint); }
+    .rainbow-strip span:nth-child(5) { background: var(--pastel-sky); }
+    .rainbow-strip span:nth-child(6) { background: var(--pastel-lavender); }
+
+    .card {
+      background: var(--card-bg);
+      border: var(--border);
+      border-radius: 22px;
+      box-shadow: var(--shadow);
+      padding: 24px;
+      margin-bottom: 22px;
+    }
+
+    .card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 18px;
+      padding-bottom: 12px;
+      border-bottom: 2px dashed var(--ink);
+    }
+
+    .card-title {
+      margin: 0;
+      font-size: 1.25rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .pill {
+      background: var(--pastel-sky);
+      border: 2px solid var(--ink);
+      border-radius: 10px;
+      padding: 2px 10px;
+      font-size: 0.9rem;
+      font-weight: 700;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 16px;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    label {
+      font-weight: 700;
+      font-size: 0.98rem;
+    }
+
+    .hint {
+      font-size: 0.85rem;
+      opacity: 0.78;
+    }
+
+    input[type="text"],
+    input[type="number"],
+    textarea {
+      width: 100%;
+      font-family: "Noto Sans Thai Looped", sans-serif;
+      font-size: 1rem;
+      color: var(--ink);
+      background: #ffffff;
+      border: 2.5px solid var(--ink);
+      border-radius: 12px;
+      padding: 11px 14px;
+      box-shadow: var(--shadow-sm);
+      transition: transform 0.12s ease, box-shadow 0.12s ease;
+    }
+
+    input:focus,
+    textarea:focus {
+      outline: none;
+      background: #fffef5;
+      transform: translate(-1px, -1px);
+      box-shadow: 5px 5px 0px var(--ink);
+    }
+
+    .toggle-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      background: var(--pastel-mint);
+      border: 2.5px solid var(--ink);
+      border-radius: 14px;
+      padding: 12px 16px;
+      box-shadow: var(--shadow-sm);
+      margin-bottom: 16px;
+      cursor: pointer;
+    }
+
+    .toggle-row input[type="checkbox"] {
+      width: 22px;
+      height: 22px;
+      accent-color: var(--ink);
+      cursor: pointer;
+    }
+
+    .groups-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+      gap: 12px;
+    }
+
+    .group-box {
+      border: 2.5px solid var(--ink);
+      border-radius: 14px;
+      padding: 12px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .group-box .g-label {
+      font-size: 0.85rem;
+      font-weight: 700;
+      margin-bottom: 6px;
+      display: block;
+    }
+
+    .prompts-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .prompt-item {
+      display: grid;
+      grid-template-columns: 110px 1fr;
+      gap: 12px;
+      align-items: center;
+      background: var(--pastel-lavender);
+      border: 2.5px solid var(--ink);
+      border-radius: 14px;
+      padding: 12px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    @media (max-width: 600px) {
+      .prompt-item {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+      justify-content: flex-end;
+      margin-top: 24px;
+    }
+
+    .btn {
+      font-family: "Noto Sans Thai Looped", sans-serif;
+      font-size: 1.08rem;
+      font-weight: 700;
+      color: var(--ink);
+      border: var(--border);
+      border-radius: 16px;
+      padding: 14px 24px;
+      cursor: pointer;
+      box-shadow: var(--shadow);
+      transition: transform 0.1s ease, box-shadow 0.1s ease;
+    }
+
+    .btn:hover {
+      transform: translate(-2px, -2px);
+      box-shadow: 8px 8px 0px var(--ink);
+    }
+
+    .btn:active {
+      transform: translate(3px, 3px);
+      box-shadow: 2px 2px 0px var(--ink);
+    }
+
+    .btn-secondary {
+      background: #ffffff;
+    }
+
+    .btn-primary {
+      background: var(--pastel-mint);
+    }
+
+    .status-msg {
+      margin-top: 14px;
+      padding: 12px 16px;
+      border-radius: 14px;
+      border: 2.5px solid var(--ink);
+      background: #ffffff;
+      font-weight: 600;
+      display: none;
+    }
+    .status-msg.show { display: block; }
+    .status-msg.error { background: #ffe3e3; }
+    .status-msg.ok { background: var(--pastel-mint); }
+  </style>
+</head>
+<body>
+  <div class="sky-clouds" aria-hidden="true">
+    <div class="cloud c1"></div>
+    <div class="cloud c2"></div>
+    <div class="cloud c3"></div>
+  </div>
+
+  <main class="container">
+    <section class="hero">
+      <div>
+        <span class="rainbow-strip" aria-hidden="true">
+          <span></span><span></span><span></span><span></span><span></span><span></span>
+        </span>
+        <div class="hero-badge" style="margin-top: 10px;">TEACHER SETTINGS</div>
+        <h1>Virtual Flip Chart</h1>
+        <p>ตั้งค่าห้องเรียน รอบกิจกรรม และคำถามก่อนเปิดหน้าจอหลัก (screen.html)</p>
+      </div>
+    </section>
+
+    <form id="settingsForm">
+      <!-- 1. ข้อมูล Session & Round -->
+      <section class="card">
+        <div class="card-header">
+          <h2 class="card-title"><span class="pill">1</span> ข้อมูล Session และรอบ</h2>
+        </div>
+        <div class="grid-2">
+          <div class="field">
+            <label for="sessionName">ชื่อ Session (เช่น วันที่อบรมหรือชื่อคลาส)</label>
+            <input
+              id="sessionName"
+              type="text"
+              placeholder="เช่น 2026-12-21 อบรมผู้นำรุ่นใหม่"
+              required
+            />
+            <span class="hint">ใช้สร้าง Session ID อัตโนมัติหากไม่กรอกรหัสเอง</span>
+          </div>
+
+          <div class="field">
+            <label for="sessionId">รหัสห้อง / Session ID</label>
+            <input
+              id="sessionId"
+              type="text"
+              placeholder="เช่น session-2026-12-21-morning"
+            />
+            <span class="hint">เว้นว่างได้ ระบบจะสร้างรหัสให้พร้อมแชร์</span>
+          </div>
+
+          <div class="field">
+            <label for="roundId">Round ID (รอบที่ใช้งาน)</label>
+            <input
+              id="roundId"
+              type="text"
+              value="Round 1"
+              required
+            />
+            <span class="hint">ใช้ recall คำตอบย้อนหลังในแต่ละรอบ</span>
+          </div>
+
+          <div class="field">
+            <label for="groupCount">จำนวน Flip Chart ทั้งหมด (แผ่น/กลุ่ม)</label>
+            <input
+              id="groupCount"
+              type="number"
+              min="1"
+              max="24"
+              value="6"
+              required
+            />
+            <span class="hint">แนะนำ 1–24 กลุ่ม (ไล่เฉดสีพาสเทลอัตโนมัติ)</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- 2. ชื่อ Flip Chart -->
+      <section class="card">
+        <div class="card-header">
+          <h2 class="card-title"><span class="pill">2</span> ชื่อ Flip Chart แต่ละกลุ่ม</h2>
+        </div>
+
+        <label class="toggle-row" for="customNamesToggle">
+          <input id="customNamesToggle" type="checkbox" />
+          <span>
+            <strong>ตั้งชื่อ Flip Chart เอง</strong>
+            <span class="hint" style="display:block;">หากไม่ติ๊ก ระบบจะแสดงผลอัตโนมัติเป็น Group 1, Group 2, ...</span>
+          </span>
+        </label>
+
+        <div id="groupsGrid" class="groups-grid"></div>
+      </section>
+
+      <!-- 3. จำนวน Field คำตอบ & Prompt -->
+      <section class="card">
+        <div class="card-header">
+          <h2 class="card-title"><span class="pill">3</span> ช่องคำตอบ (Fields) และ Prompt</h2>
+        </div>
+
+        <div class="grid-2" style="margin-bottom: 16px;">
+          <div class="field">
+            <label for="fieldCount">จำนวน Field คำตอบต่อ 1 ใบ</label>
+            <input
+              id="fieldCount"
+              type="number"
+              min="1"
+              max="6"
+              value="2"
+              required
+            />
+            <span class="hint">ผู้เรียนจะเห็นช่องคำตอบตามจำนวนนี้ (จำกัดช่องละ 400 ตัวอักษร)</span>
+          </div>
+        </div>
+
+        <div id="promptsList" class="prompts-list"></div>
+      </section>
+
+      <div class="actions">
+        <button type="button" id="resetBtn" class="btn btn-secondary">รีเซ็ตค่าเริ่มต้น</button>
+        <button type="submit" id="saveAndOpenBtn" class="btn btn-primary">
+          บันทึกและเปิด screen.html →
+        </button>
+      </div>
+
+      <div id="statusMsg" class="status-msg" role="status"></div>
+    </form>
+  </main>
+
+  <script type="module">
+    import { db, ref, set } from "./js/firebase-config.js";
+
+    const PASTEL_PALETTE = [
+      "#ffd6e7", "#ffe3c8", "#fff3bf", "#d3f9d8", "#d0ebff", "#e5dbff",
+      "#ffc9de", "#ffd8a8", "#ffec99", "#b2f2bb", "#a5d8ff", "#d0bfff"
+    ];
+
+    const sessionNameEl = document.getElementById("sessionName");
+    const sessionIdEl = document.getElementById("sessionId");
+    const roundIdEl = document.getElementById("roundId");
+    const groupCountEl = document.getElementById("groupCount");
+    const customNamesToggleEl = document.getElementById("customNamesToggle");
+    const groupsGridEl = document.getElementById("groupsGrid");
+    const fieldCountEl = document.getElementById("fieldCount");
+    const promptsListEl = document.getElementById("promptsList");
+    const formEl = document.getElementById("settingsForm");
+    const statusMsgEl = document.getElementById("statusMsg");
+    const resetBtnEl = document.getElementById("resetBtn");
+
+    let customNamesCache = [];
+    let promptsCache = ["คำตอบที่ 1", "คำตอบที่ 2"];
+
+    function showStatus(text, type = "ok") {
+      statusMsgEl.textContent = text;
+      statusMsgEl.className = `status-msg show ${type}`;
+    }
+
+    function slugifySessionId(name) {
+      const clean = (name || "")
+        .toLowerCase()
+        .replace(/[^a-z0-9ก-๙]+/g, "-")
+        .replace(/^-+|-+$/g, "")
+        .slice(0, 28);
+      const rand = Math.random().toString(36).slice(2, 6);
+      return `${clean || "session"}-${rand}`;
+    }
+
+    function clampInt(val, min, max, fallback) {
+      const n = parseInt(val, 10);
+      if (Number.isNaN(n)) return fallback;
+      return Math.min(max, Math.max(min, n));
+    }
+
+    function renderGroups() {
+      const count = clampInt(groupCountEl.value, 1, 24, 6);
+      groupCountEl.value = count;
+      const useCustom = customNamesToggleEl.checked;
+
+      groupsGridEl.innerHTML = "";
+      for (let i = 0; i < count; i++) {
+        const defaultName = `Group ${i + 1}`;
+        const savedName = customNamesCache[i] ?? "";
+        const color = PASTEL_PALETTE[i % PASTEL_PALETTE.length];
+
+        const box = document.createElement("div");
+        box.className = "group-box";
+        box.style.background = color;
+
+        const label = document.createElement("label");
+        label.className = "g-label";
+        label.textContent = useCustom ? `ชื่อ ${defaultName}` : defaultName;
+
+        const input = document.createElement("input");
+        input.type = "text";
+        input.dataset.index = String(i);
+        input.placeholder = defaultName;
+        input.value = useCustom ? savedName : defaultName;
+        input.disabled = !useCustom;
+
+        input.addEventListener("input", (e) => {
+          const idx = Number(e.target.dataset.index);
+          customNamesCache[idx] = e.target.value;
+        });
+
+        box.appendChild(label);
+        box.appendChild(input);
+        groupsGridEl.appendChild(box);
+      }
+    }
+
+    function renderPrompts() {
+      const count = clampInt(fieldCountEl.value, 1, 6, 2);
+      fieldCountEl.value = count;
+
+      promptsListEl.innerHTML = "";
+      for (let i = 0; i < count; i++) {
+        const defaultPrompt = `คำตอบที่ ${i + 1}`;
+        const value = promptsCache[i] ?? defaultPrompt;
+
+        const item = document.createElement("div");
+        item.className = "prompt-item";
+
+        const badge = document.createElement("div");
+        badge.style.fontWeight = "700";
+        badge.textContent = `Field ${i + 1}`;
+
+        const input = document.createElement("input");
+        input.type = "text";
+        input.dataset.index = String(i);
+        input.value = value;
+        input.placeholder = defaultPrompt;
+        input.required = true;
+
+        input.addEventListener("input", (e) => {
+          const idx = Number(e.target.dataset.index);
+          promptsCache[idx] = e.target.value;
+        });
+
+        item.appendChild(badge);
+        item.appendChild(input);
+        promptsListEl.appendChild(item);
+      }
+    }
+
+    groupCountEl.addEventListener("change", renderGroups);
+    customNamesToggleEl.addEventListener("change", renderGroups);
+    fieldCountEl.addEventListener("change", renderPrompts);
+
+    resetBtnEl.addEventListener("click", () => {
+      sessionNameEl.value = "";
+      sessionIdEl.value = "";
+      roundIdEl.value = "Round 1";
+      groupCountEl.value = 6;
+      customNamesToggleEl.checked = false;
+      fieldCountEl.value = 2;
+      customNamesCache = [];
+      promptsCache = ["คำตอบที่ 1", "คำตอบที่ 2"];
+      renderGroups();
+      renderPrompts();
+      showStatus("รีเซ็ตค่าเริ่มต้นเรียบร้อยแล้ว", "ok");
+    });
+
+    formEl.addEventListener("submit", async (e) => {
+      e.preventDefault();
+
+      const sessionName = sessionNameEl.value.trim();
+      const roundId = roundIdEl.value.trim() || "Round 1";
+      const groupCount = clampInt(groupCountEl.value, 1, 24, 6);
+      const fieldCount = clampInt(fieldCountEl.value, 1, 6, 2);
+      const useCustomNames = customNamesToggleEl.checked;
+
+      const groupNames = Array.from({ length: groupCount }, (_, i) => {
+        if (!useCustomNames) return `Group ${i + 1}`;
+        const typed = (customNamesCache[i] || "").trim();
+        return typed || `Group ${i + 1}`;
+      });
+
+      const prompts = Array.from({ length: fieldCount }, (_, i) => {
+        const typed = (promptsCache[i] || "").trim();
+        return typed || `คำตอบที่ ${i + 1}`;
+      });
+
+      const sessionId = (sessionIdEl.value.trim() || slugifySessionId(sessionName))
+        .replace(/[.#$/[\]]/g, "-");
+
+      const configPayload = {
+        sessionId,
+        sessionName,
+        roundId,
+        groupCount,
+        useCustomNames,
+        groupNames,
+        fieldCount,
+        prompts,
+        updatedAt: Date.now()
+      };
+
+      try {
+        showStatus("กำลังบันทึกการตั้งค่าลง Firebase...", "ok");
+        await set(ref(db, `sessions/${sessionId}/config`), configPayload);
+        await set(ref(db, `sessions/${sessionId}/currentRound/roundId`), roundId);
+
+        sessionStorage.setItem("vfc_last_session", sessionId);
+        const targetUrl = `screen.html?session=${encodeURIComponent(sessionId)}`;
+        showStatus(`บันทึกสำเร็จ! กำลังเปิด ${targetUrl}`, "ok");
+        window.location.href = targetUrl;
+      } catch (err) {
+        console.error(err);
+        showStatus(`บันทึกไม่สำเร็จ: ${err.message || err}`, "error");
+      }
+    });
+
+    // เริ่มต้นหน้า
+    renderGroups();
+    renderPrompts();
+  </script>
+</body>
+</html>

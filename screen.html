@@ -1,0 +1,820 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Virtual Flip Chart — Screen</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai+Looped:wght@400;500;600;700&display=swap"
+    rel="stylesheet"
+  />
+  <script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script>
+  <style>
+    :root {
+      --ink: #1f2430;
+      --border: 3px solid var(--ink);
+      --shadow: 6px 6px 0px var(--ink);
+      --shadow-sm: 4px 4px 0px var(--ink);
+      --pastel-pink: #ffd6e7;
+      --pastel-peach: #ffe3c8;
+      --pastel-yellow: #fff3bf;
+      --pastel-mint: #d3f9d8;
+      --pastel-sky: #d0ebff;
+      --pastel-lavender: #e5dbff;
+      --gold-glow: #ffd43b;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: "Noto Sans Thai Looped", sans-serif;
+      color: var(--ink);
+      background: linear-gradient(180deg, #bfe9ff 0%, #e7f5ff 50%, #fff4e6 100%);
+      padding: 20px 18px 90px;
+    }
+
+    .topbar {
+      max-width: 1380px;
+      margin: 0 auto 18px;
+      background: #fffdf9;
+      border: var(--border);
+      border-radius: 20px;
+      box-shadow: var(--shadow);
+      padding: 16px 20px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .meta-title { margin: 0; font-size: 1.35rem; font-weight: 700; }
+    .meta-sub {
+      font-size: 0.92rem;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 6px;
+    }
+
+    .badge {
+      background: var(--pastel-yellow);
+      border: 2px solid var(--ink);
+      border-radius: 999px;
+      padding: 3px 11px;
+      font-weight: 700;
+      font-size: 0.88rem;
+    }
+
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .btn {
+      font-family: "Noto Sans Thai Looped", sans-serif;
+      font-weight: 700;
+      font-size: 0.9rem;
+      color: var(--ink);
+      background: #ffffff;
+      border: 2.5px solid var(--ink);
+      border-radius: 12px;
+      padding: 8px 12px;
+      cursor: pointer;
+      text-decoration: none;
+      box-shadow: var(--shadow-sm);
+      transition: transform 0.1s ease;
+    }
+
+    .btn:hover { transform: translate(-1px, -1px); }
+    .btn:active { transform: translate(2px, 2px); box-shadow: 2px 2px 0 var(--ink); }
+    .btn-mint { background: var(--pastel-mint); }
+    .btn-pink { background: var(--pastel-pink); }
+    .btn-sky { background: var(--pastel-sky); }
+    .btn-lavender { background: var(--pastel-lavender); }
+    .btn-peach { background: var(--pastel-peach); }
+
+    .audio-box {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--pastel-peach);
+      border: 2.5px solid var(--ink);
+      border-radius: 12px;
+      padding: 6px 10px;
+      box-shadow: var(--shadow-sm);
+      font-size: 0.88rem;
+      font-weight: 700;
+    }
+
+    .audio-box input[type="range"] {
+      width: 78px;
+      accent-color: var(--ink);
+      cursor: pointer;
+    }
+
+    .board-wrap {
+      max-width: 1380px;
+      margin: 0 auto;
+    }
+
+    body.has-focus .board-wrap .flip-card:not(.focused) {
+      filter: blur(5px) brightness(0.92);
+      pointer-events: none;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+      gap: 18px;
+    }
+
+    .flip-card {
+      border: var(--border);
+      border-radius: 20px;
+      box-shadow: var(--shadow);
+      padding: 16px;
+      min-height: 240px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      cursor: pointer;
+      position: relative;
+      transition: transform 0.16s ease, box-shadow 0.16s ease;
+    }
+
+    .flip-card.reviewed {
+      background: linear-gradient(160deg, #fff9db 0%, #ffe066 100%) !important;
+      box-shadow: 0 0 0 3px var(--gold-glow), 0 0 22px rgba(255, 212, 59, 0.9), var(--shadow);
+    }
+
+    .flip-card.focused {
+      position: fixed;
+      inset: 50% auto auto 50%;
+      transform: translate(-50%, -50%) scale(1.03);
+      width: min(92vw, 760px);
+      max-height: 84vh;
+      overflow-y: auto;
+      z-index: 50;
+      box-shadow: 0 0 0 5px var(--gold-glow), 12px 12px 0 var(--ink);
+    }
+
+    .buzz {
+      animation: buzzShake 0.45s ease-in-out 2;
+    }
+
+    @keyframes buzzShake {
+      0%, 100% { transform: translateX(0) rotate(0deg); }
+      20% { transform: translateX(-8px) rotate(-1.2deg); }
+      40% { transform: translateX(8px) rotate(1.2deg); }
+      60% { transform: translateX(-6px) rotate(-0.8deg); }
+      80% { transform: translateX(6px) rotate(0.8deg); }
+    }
+
+    .card-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      border-bottom: 2px solid var(--ink);
+      padding-bottom: 8px;
+      margin-bottom: 10px;
+    }
+
+    .group-name { font-weight: 700; font-size: 1.12rem; }
+    .status-pill {
+      font-size: 0.78rem;
+      font-weight: 700;
+      padding: 2px 9px;
+      border-radius: 999px;
+      border: 2px solid var(--ink);
+      background: #ffffff;
+    }
+
+    .cover-box {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      border: 2.5px dashed var(--ink);
+      border-radius: 14px;
+      padding: 20px;
+      background: rgba(255, 255, 255, 0.55);
+      font-weight: 700;
+    }
+
+    .answers-box {
+      display: none;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .flip-card.revealed .cover-box { display: none; }
+    .flip-card.revealed .answers-box { display: flex; }
+
+    .ans-item {
+      background: rgba(255, 255, 255, 0.9);
+      border: 2px solid var(--ink);
+      border-radius: 12px;
+      padding: 10px 12px;
+    }
+
+    .ans-prompt {
+      font-size: 0.84rem;
+      font-weight: 700;
+      opacity: 0.8;
+      margin-bottom: 4px;
+    }
+
+    .ans-text {
+      white-space: pre-wrap;
+      word-break: break-word;
+      font-size: 0.98rem;
+    }
+
+    .card-foot {
+      margin-top: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.82rem;
+      font-weight: 700;
+    }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(31, 36, 48, 0.58);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 100;
+      padding: 16px;
+    }
+    .modal-backdrop.show { display: flex; }
+
+    .modal {
+      background: #fffdf9;
+      border: var(--border);
+      border-radius: 22px;
+      box-shadow: var(--shadow);
+      width: min(94vw, 580px);
+      max-height: 88vh;
+      overflow-y: auto;
+      padding: 22px;
+    }
+
+    .modal.qr-large { width: min(94vw, 720px); }
+    .qr-center { display: flex; flex-direction: column; align-items: center; gap: 12px; padding: 12px 0; }
+    .qr-input {
+      width: 100%;
+      font-family: "Noto Sans Thai Looped", sans-serif;
+      border: 2.5px solid var(--ink);
+      border-radius: 10px;
+      padding: 9px 12px;
+      font-size: 0.92rem;
+      background: #fff;
+    }
+
+    .focus-close-bar {
+      position: fixed;
+      bottom: 18px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 60;
+      display: none;
+      gap: 10px;
+    }
+    body.has-focus .focus-close-bar { display: flex; }
+
+    .toast {
+      position: fixed;
+      right: 18px;
+      bottom: 18px;
+      z-index: 120;
+      background: var(--pastel-mint);
+      border: 2.5px solid var(--ink);
+      border-radius: 14px;
+      box-shadow: var(--shadow-sm);
+      padding: 10px 16px;
+      font-weight: 700;
+      display: none;
+    }
+    .toast.show { display: block; }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div>
+      <h1 class="meta-title" id="sessionTitle">กำลังโหลด Session...</h1>
+      <div class="meta-sub">
+        <span class="badge" id="roundBadge">Round -</span>
+        <span class="badge" id="reviewCounter">Reviewed 0 / 0</span>
+        <span class="badge" id="sessionIdBadge">ID: -</span>
+      </div>
+    </div>
+
+    <div class="controls">
+      <button class="btn btn-sky" id="openQrBtn">QR Code</button>
+      <button class="btn btn-mint" id="revealAllBtn">Reveal All</button>
+      <button class="btn" id="hideAllBtn">ปิดหน้าทั้งหมด</button>
+      <button class="btn btn-lavender" id="historyBtn">History / Recall</button>
+      <button class="btn btn-pink" id="moveHistoryBtn">Move to History</button>
+      <button class="btn btn-peach" id="archiveBtn">Archive → Sheets</button>
+      <a class="btn" href="index.html">ตั้งค่า</a>
+
+      <div class="audio-box">
+        <button class="btn" style="padding:4px 9px;" id="audioToggleBtn">♪ เล่นเพลง</button>
+        <input type="range" id="volumeSlider" min="0" max="1" step="0.05" value="0.5" title="ระดับเสียง" />
+      </div>
+    </div>
+  </header>
+
+  <main class="board-wrap">
+    <div id="cardsGrid" class="grid"></div>
+  </main>
+
+  <div class="focus-close-bar">
+    <button class="btn btn-mint" id="doneFocusBtn">เสร็จสิ้นการพูดคุย (ติดดาวทอง) & ปิดซูม</button>
+  </div>
+
+  <!-- QR Modal -->
+  <div class="modal-backdrop" id="qrModal">
+    <div class="modal" id="qrModalBox">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+        <h2 style="margin:0;">QR เข้าสู่ flipchart.html</h2>
+        <div style="display:flex;gap:6px;">
+          <button class="btn" id="qrSizeBtn">ขยาย QR</button>
+          <button class="btn" id="closeQrBtn">ปิด</button>
+        </div>
+      </div>
+      <div class="qr-center">
+        <select id="qrGroupSelect" class="qr-input" style="max-width:280px;"></select>
+        <div id="qrcodeBox"></div>
+        <input id="qrUrlInput" class="qr-input" readonly />
+      </div>
+    </div>
+  </div>
+
+  <!-- Move to History & Next Round Modal -->
+  <div class="modal-backdrop" id="nextRoundModal">
+    <div class="modal">
+      <h2 style="margin-top:0;">ย้ายรอบนี้เข้า History</h2>
+      <p>ข้อมูลของรอบปัจจุบันจะถูกเก็บใน History เพื่อ Recall ได้ภายหลัง กรุณาตรวจสอบหรือแก้ไข Round ID และ Prompt สำหรับรอบถัดไป</p>
+      <div style="display:flex;flex-direction:column;gap:10px;margin-bottom:14px;">
+        <label><strong>Round ID รอบถัดไป</strong>
+          <input id="nextRoundInput" class="qr-input" type="text" />
+        </label>
+        <label><strong>Prompt คำตอบ (คั่นด้วยบรรทัดใหม่)</strong>
+          <textarea id="nextPromptsInput" class="qr-input" rows="3"></textarea>
+        </label>
+        <label style="display:flex;gap:8px;align-items:center;cursor:pointer;">
+          <input type="checkbox" id="confirmNextRoundChk" />
+          <span>ยืนยันรอบถัดไป และล้างหน้าจอ flipchart.html เพื่อเริ่มรอบใหม่</span>
+        </label>
+      </div>
+      <div style="display:flex;justify-content:flex-end;gap:8px;">
+        <button class="btn" id="cancelNextRoundBtn">ยกเลิก</button>
+        <button class="btn btn-mint" id="confirmNextRoundBtn">ยืนยันและเริ่มรอบใหม่</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- History Recall Modal -->
+  <div class="modal-backdrop" id="historyModal">
+    <div class="modal">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+        <h2 style="margin:0;">History (Recall รอบเก่า)</h2>
+        <button class="btn" id="closeHistoryBtn">ปิด</button>
+      </div>
+      <div id="historyList" style="display:flex;flex-direction:column;gap:10px;"></div>
+    </div>
+  </div>
+
+  <!-- Archive Confirm Modal -->
+  <div class="modal-backdrop" id="archiveModal">
+    <div class="modal">
+      <h2 style="margin-top:0;">Archive ข้อมูลไป Google Sheets</h2>
+      <p id="archiveSummaryText">กำลังเตรียมข้อมูลจาก History...</p>
+      <label style="display:flex;gap:8px;align-items:center;cursor:pointer;margin-bottom:14px;">
+        <input type="checkbox" id="clearHistoryAfterChk" checked />
+        <span>ล้าง History ใน Firebase หลังส่งไป Google Sheets แล้ว</span>
+      </label>
+      <div style="display:flex;justify-content:flex-end;gap:8px;">
+        <button class="btn" id="cancelArchiveBtn">ยกเลิก</button>
+        <button class="btn btn-mint" id="sendArchiveBtn">ส่งไป Google Sheets</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script type="module">
+    import { db, ref, set, update, onValue, push, remove } from "./js/firebase-config.js";
+
+    const ARCHIVE_WEB_APP_URL =
+      "https://script.google.com/macros/s/AKfycbznI-ITMVFkR1YziC3v_nN-Xoni5jQ0JhtFMxWBuRDZusi3wZQ_DDzKDD1CtxF3RKdz/exec";
+
+    const PASTEL_PALETTE = [
+      "#ffd6e7", "#ffe3c8", "#fff3bf", "#d3f9d8", "#d0ebff", "#e5dbff",
+      "#ffc9de", "#ffd8a8", "#ffec99", "#b2f2bb", "#a5d8ff", "#d0bfff"
+    ];
+
+    const params = new URLSearchParams(window.location.search);
+    const sessionId = params.get("session") || sessionStorage.getItem("vfc_last_session") || "";
+
+    const sessionTitleEl = document.getElementById("sessionTitle");
+    const roundBadgeEl = document.getElementById("roundBadge");
+    const reviewCounterEl = document.getElementById("reviewCounter");
+    const sessionIdBadgeEl = document.getElementById("sessionIdBadge");
+    const cardsGridEl = document.getElementById("cardsGrid");
+    const toastEl = document.getElementById("toast");
+
+    let config = {
+      sessionName: "Virtual Flip Chart",
+      roundId: "Round 1",
+      groupCount: 6,
+      groupNames: ["Group 1", "Group 2", "Group 3", "Group 4", "Group 5", "Group 6"],
+      prompts: ["คำตอบที่ 1", "คำตอบที่ 2"]
+    };
+    let submissions = {};
+    let uiState = {};
+    let historyData = {};
+    let lastUpdatedMap = {};
+    let focusedIndex = null;
+
+    function showToast(msg) {
+      toastEl.textContent = msg;
+      toastEl.classList.add("show");
+      clearTimeout(showToast._t);
+      showToast._t = setTimeout(() => toastEl.classList.remove("show"), 3200);
+    }
+
+    function getFlipchartUrl(groupIdx) {
+      const base = new URL("flipchart.html", window.location.href);
+      base.searchParams.set("session", sessionId);
+      base.searchParams.set("round", config.roundId || "Round 1");
+      base.searchParams.set("group", String(groupIdx));
+      return base.toString();
+    }
+
+    function renderCards() {
+      const count = Number(config.groupCount || 6);
+      const names = config.groupNames || [];
+      const prompts = config.prompts || ["คำตอบที่ 1"];
+
+      let reviewedCount = 0;
+      for (let i = 0; i < count; i++) {
+        if (uiState[i]?.reviewed) reviewedCount++;
+      }
+      reviewCounterEl.textContent = `Reviewed ${reviewedCount} / ${count}`;
+      roundBadgeEl.textContent = `Round: ${config.roundId || "Round 1"}`;
+
+      cardsGridEl.innerHTML = "";
+      for (let i = 0; i < count; i++) {
+        const sub = submissions[i] || null;
+        const st = uiState[i] || { revealed: false, reviewed: false };
+        const color = PASTEL_PALETTE[i % PASTEL_PALETTE.length];
+        const groupName = names[i] || `Group ${i + 1}`;
+
+        const card = document.createElement("article");
+        card.className = "flip-card";
+        card.dataset.index = String(i);
+        card.style.background = color;
+        if (st.revealed) card.classList.add("revealed");
+        if (st.reviewed) card.classList.add("reviewed");
+        if (focusedIndex === i) card.classList.add("focused");
+
+        const prevUpdated = lastUpdatedMap[i];
+        if (sub?.updatedAt && prevUpdated && sub.updatedAt !== prevUpdated) {
+          card.classList.add("buzz");
+          setTimeout(() => card.classList.remove("buzz"), 1000);
+        }
+        if (sub?.updatedAt) lastUpdatedMap[i] = sub.updatedAt;
+
+        const answers = Array.isArray(sub?.answers) ? sub.answers : [];
+        const answersHtml = prompts.map((p, idx) => `
+          <div class="ans-item">
+            <div class="ans-prompt">${escapeHtml(p || `Field ${idx + 1}`)}</div>
+            <div class="ans-text">${escapeHtml(answers[idx] || "(ยังไม่มีคำตอบ)")}</div>
+          </div>
+        `).join("");
+
+        const statusLabel = st.reviewed ? "Reviewed ★" : (sub ? "มีคำตอบแล้ว" : "รอคำตอบ");
+
+        card.innerHTML = `
+          <div>
+            <div class="card-top">
+              <span class="group-name">${escapeHtml(groupName)}</span>
+              <span class="status-pill">${statusLabel}</span>
+            </div>
+            <div class="cover-box">
+              <div>คลิกเพื่อเปิดดู (Flip to Reveal)</div>
+              <small style="opacity:.75;margin-top:6px;">${sub ? "มีคำตอบใหม่เข้ามาแล้ว!" : "ยังไม่มีคำตอบ"}</small>
+            </div>
+            <div class="answers-box">${answersHtml}</div>
+          </div>
+          <div class="card-foot">
+            <span>${st.revealed ? "คลิกอีกครั้งเพื่อซูมโฟกัส" : "ปิดหน้าอยู่"}</span>
+            <span>#${i + 1}</span>
+          </div>
+        `;
+
+        card.addEventListener("click", async () => {
+          if (!sessionId) return;
+          if (!st.revealed) {
+            await update(ref(db, `sessions/${sessionId}/currentRound/uiState/${i}`), { revealed: true });
+          } else {
+            focusedIndex = i;
+            document.body.classList.add("has-focus");
+            renderCards();
+          }
+        });
+
+        cardsGridEl.appendChild(card);
+      }
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    // Focus Done -> Gold glow
+    document.getElementById("doneFocusBtn").addEventListener("click", async () => {
+      if (focusedIndex === null || !sessionId) return;
+      await update(ref(db, `sessions/${sessionId}/currentRound/uiState/${focusedIndex}`), {
+        revealed: true,
+        reviewed: true
+      });
+      focusedIndex = null;
+      document.body.classList.remove("has-focus");
+      renderCards();
+    });
+
+    // Reveal All / Hide All
+    document.getElementById("revealAllBtn").addEventListener("click", async () => {
+      if (!sessionId) return;
+      const updates = {};
+      for (let i = 0; i < Number(config.groupCount || 6); i++) {
+        updates[`${i}/revealed`] = true;
+      }
+      await update(ref(db, `sessions/${sessionId}/currentRound/uiState`), updates);
+    });
+
+    document.getElementById("hideAllBtn").addEventListener("click", async () => {
+      if (!sessionId) return;
+      const updates = {};
+      for (let i = 0; i < Number(config.groupCount || 6); i++) {
+        updates[`${i}/revealed`] = false;
+      }
+      focusedIndex = null;
+      document.body.classList.remove("has-focus");
+      await update(ref(db, `sessions/${sessionId}/currentRound/uiState`), updates);
+    });
+
+    // QR Modal
+    const qrModal = document.getElementById("qrModal");
+    const qrModalBox = document.getElementById("qrModalBox");
+    const qrGroupSelect = document.getElementById("qrGroupSelect");
+    const qrUrlInput = document.getElementById("qrUrlInput");
+    const qrcodeBox = document.getElementById("qrcodeBox");
+    let qrExpanded = false;
+
+    function drawQr() {
+      const idx = Number(qrGroupSelect.value || 0);
+      const url = getFlipchartUrl(idx);
+      qrUrlInput.value = url;
+      qrcodeBox.innerHTML = "";
+      new QRCode(qrcodeBox, {
+        text: url,
+        width: qrExpanded ? 360 : 210,
+        height: qrExpanded ? 360 : 210
+      });
+    }
+
+    document.getElementById("openQrBtn").addEventListener("click", () => {
+      qrGroupSelect.innerHTML = "";
+      for (let i = 0; i < Number(config.groupCount || 6); i++) {
+        const opt = document.createElement("option");
+        opt.value = String(i);
+        opt.textContent = config.groupNames?.[i] || `Group ${i + 1}`;
+        qrGroupSelect.appendChild(opt);
+      }
+      drawQr();
+      qrModal.classList.add("show");
+    });
+
+    qrGroupSelect.addEventListener("change", drawQr);
+    document.getElementById("qrSizeBtn").addEventListener("click", () => {
+      qrExpanded = !qrExpanded;
+      qrModalBox.classList.toggle("qr-large", qrExpanded);
+      document.getElementById("qrSizeBtn").textContent = qrExpanded ? "ย่อ QR" : "ขยาย QR";
+      drawQr();
+    });
+    document.getElementById("closeQrBtn").addEventListener("click", () => qrModal.classList.remove("show"));
+
+    // Move to History Modal
+    const nextRoundModal = document.getElementById("nextRoundModal");
+    document.getElementById("moveHistoryBtn").addEventListener("click", () => {
+      const currentNum = parseInt(String(config.roundId || "1").replace(/\D+/g, ""), 10) || 1;
+      document.getElementById("nextRoundInput").value = `Round ${currentNum + 1}`;
+      document.getElementById("nextPromptsInput").value = (config.prompts || []).join("\n");
+      document.getElementById("confirmNextRoundChk").checked = false;
+      nextRoundModal.classList.add("show");
+    });
+
+    document.getElementById("cancelNextRoundBtn").addEventListener("click", () => nextRoundModal.classList.remove("show"));
+
+    document.getElementById("confirmNextRoundBtn").addEventListener("click", async () => {
+      if (!document.getElementById("confirmNextRoundChk").checked) {
+        showToast("กรุณาติ๊กยืนยันรอบถัดไปก่อนครับ");
+        return;
+      }
+      if (!sessionId) return;
+
+      const nextRoundId = document.getElementById("nextRoundInput").value.trim() || "Round 2";
+      const nextPrompts = document.getElementById("nextPromptsInput").value
+        .split("\n")
+        .map((s) => s.trim())
+        .filter(Boolean);
+
+      const snapshot = {
+        roundId: config.roundId || "Round 1",
+        savedAt: new Date().toISOString(),
+        prompts: config.prompts || [],
+        groupNames: config.groupNames || [],
+        submissions
+      };
+
+      await push(ref(db, `sessions/${sessionId}/history`), snapshot);
+
+      const updatedPrompts = nextPrompts.length ? nextPrompts : (config.prompts || ["คำตอบที่ 1"]);
+      await update(ref(db, `sessions/${sessionId}/config`), {
+        roundId: nextRoundId,
+        fieldCount: updatedPrompts.length,
+        prompts: updatedPrompts,
+        updatedAt: Date.now()
+      });
+
+      await set(ref(db, `sessions/${sessionId}/currentRound`), {
+        roundId: nextRoundId,
+        submissions: {},
+        uiState: {}
+      });
+
+      focusedIndex = null;
+      document.body.classList.remove("has-focus");
+      nextRoundModal.classList.remove("show");
+      showToast(`ย้ายเข้า History แล้ว เริ่ม ${nextRoundId}`);
+    });
+
+    // History Recall Modal
+    const historyModal = document.getElementById("historyModal");
+    document.getElementById("historyBtn").addEventListener("click", () => {
+      const listEl = document.getElementById("historyList");
+      const entries = Object.entries(historyData || {});
+      if (!entries.length) {
+        listEl.innerHTML = "<p>ยังไม่มีข้อมูลใน History</p>";
+      } else {
+        listEl.innerHTML = entries.reverse().map(([key, item]) => {
+          const subs = item.submissions || {};
+          const rows = Object.entries(subs).map(([gIdx, s]) => `
+            <div style="margin-top:6px;padding:8px;background:#fff;border:1.5px solid #1f2430;border-radius:8px;">
+              <strong>${escapeHtml(item.groupNames?.[gIdx] || `Group ${Number(gIdx) + 1}`)}</strong>:
+              ${escapeHtml((s.answers || []).join(" / "))}
+            </div>
+          `).join("");
+          return `
+            <div style="padding:12px;background:var(--pastel-lavender);border:2px solid #1f2430;border-radius:14px;">
+              <strong>${escapeHtml(item.roundId || key)}</strong> <small>(${escapeHtml(item.savedAt || "")})</small>
+              ${rows || "<div style='margin-top:6px;'>ไม่มีคำตอบ</div>"}
+            </div>
+          `;
+        }).join("");
+      }
+      historyModal.classList.add("show");
+    });
+    document.getElementById("closeHistoryBtn").addEventListener("click", () => historyModal.classList.remove("show"));
+
+    // Archive to Google Sheets
+    const archiveModal = document.getElementById("archiveModal");
+    document.getElementById("archiveBtn").addEventListener("click", () => {
+      const count = Object.keys(historyData || {}).length;
+      document.getElementById("archiveSummaryText").textContent =
+        `พบข้อมูลใน History จำนวน ${count} รอบ พร้อมส่งไปยัง Google Sheets Archive`;
+      archiveModal.classList.add("show");
+    });
+    document.getElementById("cancelArchiveBtn").addEventListener("click", () => archiveModal.classList.remove("show"));
+
+    document.getElementById("sendArchiveBtn").addEventListener("click", async () => {
+      const records = [];
+      Object.values(historyData || {}).forEach((roundItem) => {
+        const subs = roundItem.submissions || {};
+        Object.entries(subs).forEach(([gIdx, s]) => {
+          records.push({
+            roundId: roundItem.roundId || "",
+            groupIndex: Number(gIdx),
+            groupName: roundItem.groupNames?.[gIdx] || `Group ${Number(gIdx) + 1}`,
+            prompts: roundItem.prompts || [],
+            answers: s.answers || []
+          });
+        });
+      });
+
+      const payload = {
+        sessionId,
+        sessionName: config.sessionName || "",
+        roundId: config.roundId || "",
+        archivedAt: new Date().toISOString(),
+        records
+      };
+
+      try {
+        await fetch(ARCHIVE_WEB_APP_URL, {
+          method: "POST",
+          mode: "no-cors",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify(payload)
+        });
+
+        if (document.getElementById("clearHistoryAfterChk").checked && sessionId) {
+          await remove(ref(db, `sessions/${sessionId}/history`));
+        }
+
+        archiveModal.classList.remove("show");
+        showToast("ส่งข้อมูลไป Google Sheets แล้ว! กรุณาเช็กแถวในชีต");
+      } catch (err) {
+        console.error(err);
+        showToast("ส่ง Archive ไม่สำเร็จ กรุณาลองใหม่");
+      }
+    });
+
+    // MP3 Brainstorming Audio
+    const audio = new Audio("assets/brainstorm.mp3");
+    audio.loop = true;
+    audio.volume = 0.5;
+    let audioPlaying = false;
+
+    document.getElementById("audioToggleBtn").addEventListener("click", async (e) => {
+      try {
+        if (!audioPlaying) {
+          await audio.play();
+          audioPlaying = true;
+          e.target.textContent = "❚❚ ปิดเพลง";
+        } else {
+          audio.pause();
+          audioPlaying = false;
+          e.target.textContent = "♪ เล่นเพลง";
+        }
+      } catch {
+        showToast("ไม่พบไฟล์ assets/brainstorm.mp3 หรือเบราว์เซอร์บล็อกเสียง");
+      }
+    });
+
+    document.getElementById("volumeSlider").addEventListener("input", (e) => {
+      audio.volume = Number(e.target.value);
+    });
+
+    // Firebase Listeners
+    if (!sessionId) {
+      sessionTitleEl.textContent = "ไม่พบ Session ID — กรุณาตั้งค่าจาก index.html";
+    } else {
+      sessionIdBadgeEl.textContent = `ID: ${sessionId}`;
+
+      onValue(ref(db, `sessions/${sessionId}/config`), (snap) => {
+        if (snap.exists()) {
+          config = { ...config, ...snap.val() };
+          sessionTitleEl.textContent = config.sessionName || "Virtual Flip Chart";
+          renderCards();
+        }
+      });
+
+      onValue(ref(db, `sessions/${sessionId}/currentRound/submissions`), (snap) => {
+        submissions = snap.exists() ? snap.val() : {};
+        renderCards();
+      });
+
+      onValue(ref(db, `sessions/${sessionId}/currentRound/uiState`), (snap) => {
+        uiState = snap.exists() ? snap.val() : {};
+        renderCards();
+      });
+
+      onValue(ref(db, `sessions/${sessionId}/history`), (snap) => {
+        historyData = snap.exists() ? snap.val() : {};
+      });
+    }
+  </script>
+</body>
+</html>
