@@ -120,6 +120,22 @@
       transition: transform 0.16s ease, box-shadow 0.16s ease;
     }
 
+    /* สั่น wiggle แบบรู้สึกหนาว ต่อเนื่องเมื่อมีคำตอบใหม่และยังไม่เปิดดู */
+    body:not(.wiggle-off) .flip-card.wiggle-cold:not(.revealed):not(.focused) {
+      animation: coldWiggle 0.42s ease-in-out infinite;
+    }
+
+    @keyframes coldWiggle {
+      0%   { transform: translate(0, 0) rotate(0deg); }
+      15%  { transform: translate(-3px, 1px) rotate(-1.6deg); }
+      30%  { transform: translate(3px, -1px) rotate(1.6deg); }
+      45%  { transform: translate(-3px, -1px) rotate(-1.4deg); }
+      60%  { transform: translate(3px, 1px) rotate(1.4deg); }
+      75%  { transform: translate(-2px, 0px) rotate(-0.9deg); }
+      90%  { transform: translate(2px, 0px) rotate(0.9deg); }
+      100% { transform: translate(0, 0) rotate(0deg); }
+    }
+
     .flip-card.reviewed {
       background: linear-gradient(160deg, #fff9db 0%, #ffe066 100%) !important;
       box-shadow: 0 0 0 3px var(--gold-glow), 0 0 22px rgba(255, 212, 59, 0.9), var(--shadow);
@@ -134,15 +150,6 @@
       overflow-y: auto;
       z-index: 50;
       box-shadow: 0 0 0 5px var(--gold-glow), 12px 12px 0 var(--ink);
-    }
-
-    .buzz { animation: buzzShake 0.45s ease-in-out 2; }
-    @keyframes buzzShake {
-      0%, 100% { transform: translateX(0) rotate(0deg); }
-      20% { transform: translateX(-8px) rotate(-1.2deg); }
-      40% { transform: translateX(8px) rotate(1.2deg); }
-      60% { transform: translateX(-6px) rotate(-0.8deg); }
-      80% { transform: translateX(6px) rotate(0.8deg); }
     }
 
     .card-top {
@@ -258,10 +265,13 @@
         <span class="badge" id="roundBadge">Round -</span>
         <span class="badge" id="reviewCounter">Reviewed 0 / 0</span>
         <span class="badge" id="sessionIdBadge">ID: -</span>
+        <span class="badge" id="syncStatusBadge">Live Sync</span>
       </div>
     </div>
 
     <div class="controls">
+      <button class="btn btn-sky" id="refreshBtn">↻ Refresh คำตอบ</button>
+      <button class="btn" id="wiggleToggleBtn">❄ สั่นหนาว: เปิด</button>
       <button class="btn btn-sky" id="openQrBtn">QR Code</button>
       <button class="btn btn-mint" id="revealAllBtn">Reveal All</button>
       <button class="btn" id="hideAllBtn">ปิดหน้าทั้งหมด</button>
@@ -285,7 +295,7 @@
     <button class="btn btn-mint" id="doneFocusBtn">เสร็จสิ้นการพูดคุย (ติดดาวทอง) & ปิดซูม</button>
   </div>
 
-  <!-- QR Modal (หน้าหลักของ flipchart.html เท่านั้น) -->
+  <!-- QR Modal -->
   <div class="modal-backdrop" id="qrModal">
     <div class="modal" id="qrModalBox">
       <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
@@ -358,6 +368,7 @@
 
   <script type="module">
     import { db, ref, set, update, onValue, push, remove } from "./js/firebase-config.js";
+    import { get } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-database.js";
 
     const ARCHIVE_WEB_APP_URL =
       "https://script.google.com/macros/s/AKfycbznI-ITMVFkR1YziC3v_nN-Xoni5jQ0JhtFMxWBuRDZusi3wZQ_DDzKDD1CtxF3RKdz/exec";
@@ -374,6 +385,7 @@
     const roundBadgeEl = document.getElementById("roundBadge");
     const reviewCounterEl = document.getElementById("reviewCounter");
     const sessionIdBadgeEl = document.getElementById("sessionIdBadge");
+    const syncStatusBadgeEl = document.getElementById("syncStatusBadge");
     const cardsGridEl = document.getElementById("cardsGrid");
     const toastEl = document.getElementById("toast");
 
@@ -388,7 +400,6 @@
     let submissions = {};
     let uiState = {};
     let historyData = {};
-    let lastUpdatedMap = {};
     let focusedIndex = null;
 
     function showToast(msg) {
@@ -396,6 +407,12 @@
       toastEl.classList.add("show");
       clearTimeout(showToast._t);
       showToast._t = setTimeout(() => toastEl.classList.remove("show"), 3200);
+    }
+
+    function updateSyncClock() {
+      const now = new Date();
+      const time = now.toTimeString().slice(0, 8);
+      syncStatusBadgeEl.textContent = `อัปเดตล่าสุด ${time}`;
     }
 
     function getMainFlipchartUrl() {
@@ -435,21 +452,16 @@
         const st = uiState[i] || { revealed: false, reviewed: false };
         const color = PASTEL_PALETTE[i % PASTEL_PALETTE.length];
         const groupName = getDisplayGroupName(i, sub);
+        const hasNewAnswer = Boolean(sub && !st.revealed && !st.reviewed);
 
         const card = document.createElement("article");
         card.className = "flip-card";
         card.dataset.index = String(i);
         card.style.background = color;
+        if (hasNewAnswer) card.classList.add("wiggle-cold");
         if (st.revealed) card.classList.add("revealed");
         if (st.reviewed) card.classList.add("reviewed");
         if (focusedIndex === i) card.classList.add("focused");
-
-        const prevUpdated = lastUpdatedMap[i];
-        if (sub?.updatedAt && prevUpdated && sub.updatedAt !== prevUpdated) {
-          card.classList.add("buzz");
-          setTimeout(() => card.classList.remove("buzz"), 1000);
-        }
-        if (sub?.updatedAt) lastUpdatedMap[i] = sub.updatedAt;
 
         const answers = Array.isArray(sub?.answers) ? sub.answers : [];
         const answersHtml = prompts.map((p, idx) => `
@@ -459,7 +471,7 @@
           </div>
         `).join("");
 
-        const statusLabel = st.reviewed ? "Reviewed ★" : (sub ? "มีคำตอบแล้ว" : "รอคำตอบ");
+        const statusLabel = st.reviewed ? "Reviewed ★" : (sub ? "มีคำตอบใหม่เข้ามาแล้ว" : "รอคำตอบ");
 
         card.innerHTML = `
           <div>
@@ -494,6 +506,37 @@
       }
     }
 
+    // Refresh คำตอบ manual
+    document.getElementById("refreshBtn").addEventListener("click", async () => {
+      if (!sessionId) return;
+      try {
+        const [cfgSnap, subSnap, uiSnap, histSnap] = await Promise.all([
+          get(ref(db, `sessions/${sessionId}/config`)),
+          get(ref(db, `sessions/${sessionId}/currentRound/submissions`)),
+          get(ref(db, `sessions/${sessionId}/currentRound/uiState`)),
+          get(ref(db, `sessions/${sessionId}/history`))
+        ]);
+        if (cfgSnap.exists()) config = { ...config, ...cfgSnap.val() };
+        submissions = subSnap.exists() ? subSnap.val() : {};
+        uiState = uiSnap.exists() ? uiSnap.val() : {};
+        historyData = histSnap.exists() ? histSnap.val() : {};
+        sessionTitleEl.textContent = config.sessionName || "Virtual Flip Chart";
+        renderCards();
+        updateSyncClock();
+        showToast("รีเฟรชคำตอบล่าสุดเรียบร้อยแล้ว");
+      } catch (err) {
+        console.error(err);
+        showToast("รีเฟรชไม่สำเร็จ กรุณาลองใหม่");
+      }
+    });
+
+    // Toggle wiggle-cold
+    const wiggleBtn = document.getElementById("wiggleToggleBtn");
+    wiggleBtn.addEventListener("click", () => {
+      const off = document.body.classList.toggle("wiggle-off");
+      wiggleBtn.textContent = off ? "❄ สั่นหนาว: ปิด" : "❄ สั่นหนาว: เปิด";
+    });
+
     document.getElementById("doneFocusBtn").addEventListener("click", async () => {
       if (focusedIndex === null || !sessionId) return;
       await update(ref(db, `sessions/${sessionId}/currentRound/uiState/${focusedIndex}`), {
@@ -521,7 +564,7 @@
       await update(ref(db, `sessions/${sessionId}/currentRound/uiState`), updates);
     });
 
-    // QR Modal (Main flipchart URL)
+    // QR Modal
     const qrModal = document.getElementById("qrModal");
     const qrModalBox = document.getElementById("qrModalBox");
     const qrUrlInput = document.getElementById("qrUrlInput");
@@ -725,17 +768,20 @@
           config = { ...config, ...snap.val() };
           sessionTitleEl.textContent = config.sessionName || "Virtual Flip Chart";
           renderCards();
+          updateSyncClock();
         }
       });
 
       onValue(ref(db, `sessions/${sessionId}/currentRound/submissions`), (snap) => {
         submissions = snap.exists() ? snap.val() : {};
         renderCards();
+        updateSyncClock();
       });
 
       onValue(ref(db, `sessions/${sessionId}/currentRound/uiState`), (snap) => {
         uiState = snap.exists() ? snap.val() : {};
         renderCards();
+        updateSyncClock();
       });
 
       onValue(ref(db, `sessions/${sessionId}/history`), (snap) => {
